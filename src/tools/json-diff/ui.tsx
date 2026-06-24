@@ -4,7 +4,7 @@ import * as React from "react";
 import { Plus, Minus, RefreshCw, CheckCircle2 } from "lucide-react";
 import { parseJson } from "../json-format/logic";
 import { diffJson, summarize, type DiffEntry } from "./logic";
-import { Textarea } from "@/src/components/ui/textarea";
+import { CodeEditor } from "@/src/components/tool/code-editor";
 import { ToolPanel, StatusNote, SplitLayout } from "@/src/components/tool/parts";
 import { cn } from "@/src/lib/utils";
 
@@ -38,19 +38,23 @@ export default function JsonDiffTool() {
     <div className="space-y-4">
       <SplitLayout>
         <ToolPanel title="Left (original)" bodyClassName="p-0">
-          <Textarea
+          <CodeEditor
             value={left}
-            onChange={(e) => setLeft(e.target.value)}
+            onChange={setLeft}
+            language="json"
             placeholder="Paste the original JSON…"
-            className="min-h-[240px] rounded-none border-0 font-mono focus-visible:ring-0"
+            ariaLabel="Left JSON"
+            className="min-h-[260px]"
           />
         </ToolPanel>
         <ToolPanel title="Right (changed)" bodyClassName="p-0">
-          <Textarea
+          <CodeEditor
             value={right}
-            onChange={(e) => setRight(e.target.value)}
+            onChange={setRight}
+            language="json"
             placeholder="Paste the JSON to compare…"
-            className="min-h-[240px] rounded-none border-0 font-mono focus-visible:ring-0"
+            ariaLabel="Right JSON"
+            className="min-h-[260px]"
           />
         </ToolPanel>
       </SplitLayout>

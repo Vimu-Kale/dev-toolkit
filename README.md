@@ -60,6 +60,7 @@ flowchart TD
 
 - **Next.js 16 (App Router) + React 19 + TypeScript (strict)** — `output: 'export'`, no SSR / API routes / server components. Every tool page is a client component loaded with `ssr:false`. Dev runs on Turbopack; production builds use the `--webpack` flag (Turbopack's production builder doesn't yet support `output: 'export'`).
 - **Tailwind CSS** + a small shadcn-style component kit + **lucide-react** icons.
+- **Monaco editor** (the editor that powers VS Code) for the code/data tools (JSON formatter, JSON diff, regex) — **self-hosted** (no CDN) and themed to the brand palette in dark + light.
 - **Zustand** for the little cross-component state that exists (theme, opt-in recents).
 - **Web Crypto API** (`crypto.subtle`) for all real cryptography — AES-GCM, PBKDF2, SHA-2, HMAC. Never hand-rolled.
 - **Vitest** — every pure transform function is unit-tested (178 tests).
@@ -78,18 +79,20 @@ DevKit is styled with the Mindbowser brand system: primary **Purple `#7133AE`** 
 
 There is **no code path for data to leave the device** — by design, not by policy:
 
-- **Web build CSP** (meta tag, in `app/layout.tsx`):
+- **Web build CSP** (meta tag, in `app/layout.tsx`; applied in production builds):
   ```
   default-src 'self'; connect-src 'none'; img-src 'self' data:;
   style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';
-  font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';
-  frame-ancestors 'none'
+  worker-src 'self' blob:; font-src 'self'; object-src 'none';
+  base-uri 'self'; form-action 'none'; frame-ancestors 'none'
   ```
   `connect-src 'none'` is the hard anti-exfiltration control: no `fetch` / `XHR` / `WebSocket` to anywhere, ever. `form-action 'none'` means forms can't post out. The network tab is empty after first load. (Internal navigation uses full document loads, not client-side data fetches, so even SPA navigation makes zero requests.)
 - **Tauri build** mirrors that CSP **and** denies capabilities natively: `capabilities/default.json` grants only window controls + secure clipboard. No `http`, `shell`, `process`, or broad `fs` permission is granted, so egress is impossible at the native layer — stronger than a browser CSP alone.
-- **No runtime third-party requests.** Fonts and all libraries are bundled. No CDN, no analytics, no error-reporting SDK.
+- **No runtime third-party requests.** Fonts, libraries, **and the Monaco editor** are all bundled / self-hosted (`scripts/copy-monaco.mjs` copies Monaco to `public/monaco`). No CDN, no analytics, no error-reporting SDK.
 
 > **On `script-src 'unsafe-inline'`:** statically-exported Next.js inlines its hydration scripts and Tailwind injects inline styles, and there is no server to issue per-request nonces. So `'unsafe-inline'` is required for `script`/`style`. This is an honest trade-off: the data-leak control is `connect-src 'none'`, not `script-src`. The XSS surface is small — tools render user input as escaped text, never as HTML.
+>
+> **On `worker-src 'self' blob:`:** the Monaco editor runs its language services in same-origin blob workers. They make no network calls, so `connect-src 'none'` — the anti-exfiltration guarantee — is untouched.
 
 ### Data handling
 
