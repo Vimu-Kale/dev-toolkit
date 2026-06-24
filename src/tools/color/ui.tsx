@@ -103,7 +103,7 @@ export default function ColorTool() {
                   value={color ? opaqueHex(color) : "#000000"}
                   onChange={(e) => setInput(e.target.value)}
                   aria-label="Color picker"
-                  className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-input bg-background p-1"
+                  className="color-swatch h-10 w-12 shrink-0 rounded-lg border border-input"
                 />
                 <Input
                   value={input}
@@ -143,7 +143,7 @@ export default function ColorTool() {
                   value={contrast.fg ? opaqueHex({ ...contrast.fg, a: 1 }) : "#000000"}
                   onChange={(e) => setFg(e.target.value)}
                   aria-label="Foreground picker"
-                  className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-input bg-background p-1"
+                  className="color-swatch h-10 w-12 shrink-0 rounded-lg border border-input"
                 />
                 <Input
                   value={fg}
@@ -160,7 +160,7 @@ export default function ColorTool() {
                   value={contrast.bg ? opaqueHex({ ...contrast.bg, a: 1 }) : "#ffffff"}
                   onChange={(e) => setBg(e.target.value)}
                   aria-label="Background picker"
-                  className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-input bg-background p-1"
+                  className="color-swatch h-10 w-12 shrink-0 rounded-lg border border-input"
                 />
                 <Input
                   value={bg}

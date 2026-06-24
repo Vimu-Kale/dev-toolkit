@@ -150,6 +150,30 @@
     @apply inline-flex items-center gap-1.5 rounded-full border border-accent/40
            bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent;
   }
+
+  /* Native <input type="color"> with no default chrome: the inner colour
+     swatch fills the element and follows its rounded rectangle (no padding
+     gap, no squared-off inner block). */
+  .color-swatch {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .color-swatch::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .color-swatch::-webkit-color-swatch {
+    border: none;
+    border-radius: inherit;
+  }
+  .color-swatch::-moz-color-swatch {
+    border: none;
+    border-radius: inherit;
+  }
 }
 
 @layer utilities {

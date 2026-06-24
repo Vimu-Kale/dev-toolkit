@@ -153,11 +153,38 @@ The only difference is `basePath`, toggled by an env var (`next.config.mjs`):
 
 ```bash
 pnpm tauri dev                      # run the desktop app against the dev server
-pnpm tauri build                    # produce a signed offline binary
+pnpm tauri build                    # produce a native installer for your OS
 pnpm tauri icon src-tauri/icons/app-icon.png   # regenerate the full cross-platform icon set (incl. .ico)
 ```
 
 Requires the Rust toolchain. Icons for macOS dev/bundle are committed; run `tauri icon` to generate the complete set (Windows `.ico`, etc.) before a release.
+
+---
+
+## Installing the desktop app
+
+The desktop build is the controlled, "official" distribution (see the access-control section). Installers are published on the repo's **[Releases](https://github.com/Vimu-Kale/dev-toolkit/releases)** page:
+
+| Platform | Download |
+|---|---|
+| **macOS** | `DevKit_x.y.z_universal.dmg` (Apple Silicon + Intel) |
+| **Windows** | `DevKit_x.y.z_x64-setup.exe` (NSIS) or `.msi` |
+| **Linux** | `.AppImage` or `.deb` |
+
+> **Unsigned builds.** These installers aren't code-signed yet, so the OS will warn:
+> - **macOS** — right-click the app → **Open**, then confirm (Gatekeeper).
+> - **Windows** — **More info** → **Run anyway** (SmartScreen).
+>
+> To ship signed builds, add the signing secrets to the release workflow (Apple: `APPLE_CERTIFICATE`/`APPLE_SIGNING_IDENTITY`/notarization; Windows: a code-signing cert) — see the [`tauri-action`](https://github.com/tauri-apps/tauri-action) docs.
+
+**How releases are produced.** `.github/workflows/release.yml` builds the installers on macOS, Windows and Linux runners and attaches them to a **draft** GitHub Release. Cut a release by pushing a version tag:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Then review the draft release in the Actions/Releases UI and publish it. (For managed internal distribution, ship these installers via your MDM / app catalog rather than the public Releases page.)
 
 ---
 

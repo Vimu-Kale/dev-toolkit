@@ -1,0 +1,86 @@
+name: Release desktop app
+
+# Build native installers (macOS .dmg/.app, Windows .msi/.exe, Linux
+# .AppImage/.deb) and attach them to a GitHub Release. Native bundles can't be
+# cross-compiled cleanly, so each OS builds on its own runner.
+#
+# Trigger by pushing a version tag:   git tag v0.1.0 && git push origin v0.1.0
+# (or run manually from the Actions tab). A DRAFT release is created so you can
+# review the assets before publishing.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest # Apple Silicon + Intel (universal)
+            args: "--target universal-apple-darwin"
+          - platform: ubuntu-22.04
+            args: ""
+          - platform: windows-latest
+            args: ""
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install Linux dependencies (Tauri v2)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential curl wget file \
+            libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      # tauri-action runs `tauri build`, which runs beforeBuildCommand
+      # (pnpm build => static export to ./out), bundles the native app, then
+      # creates/updates the draft GitHub Release and uploads the installers.
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'app-v__VERSION__' }}
+          releaseName: "DevKit __VERSION__"
+          releaseBody: |
+            DevKit desktop app — runs 100% on your device.
+
+            Download the installer for your platform:
+            - **macOS** — `.dmg` (universal: Apple Silicon + Intel)
+            - **Windows** — `.msi` or `.exe`
+            - **Linux** — `.AppImage` or `.deb`
+
+            > These builds are currently unsigned. macOS: right-click the app → Open
+            > (Gatekeeper). Windows: "More info" → "Run anyway" (SmartScreen).
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
