@@ -1,0 +1,7 @@
+# esbuild (used by Vitest) ships prebuilt platform binaries; approve its
+# install script so `pnpm install` / the pre-script deps check exit cleanly
+# in CI and locally. pnpm 11 reads this allowlist here (not package.json).
+allowBuilds:
+  esbuild: true
+onlyBuiltDependencies:
+  - esbuild

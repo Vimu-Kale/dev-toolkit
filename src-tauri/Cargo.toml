@@ -1,0 +1,31 @@
+[package]
+name = "devkit"
+version = "0.1.0"
+description = "DevKit — on-device developer toolkit by Mindbowser"
+authors = ["Mindbowser"]
+edition = "2021"
+rust-version = "1.77"
+
+# The Rust layer is a hardened shell ONLY. No user-data processing happens
+# here — all transform logic lives in the shared TypeScript frontend so the
+# web and desktop builds run byte-identical logic.
+
+[lib]
+name = "devkit_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-clipboard-manager = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
