@@ -55,7 +55,7 @@ DevKit replaces that habit with a single trusted, in-house tool where **nothing 
 
 ## Tech stack
 
-- **Next.js 14 (App Router) + TypeScript (strict)** — `output: 'export'`, no SSR / API routes / server components. Every tool page is a client component loaded with `ssr:false`.
+- **Next.js 16 (App Router) + React 19 + TypeScript (strict)** — `output: 'export'`, no SSR / API routes / server components. Every tool page is a client component loaded with `ssr:false`. Dev runs on Turbopack; production builds use the `--webpack` flag (Turbopack's production builder doesn't yet support `output: 'export'`).
 - **Tailwind CSS** + a small shadcn-style component kit + **lucide-react** icons.
 - **Zustand** for the little cross-component state that exists (theme, opt-in recents).
 - **Web Crypto API** (`crypto.subtle`) for all real cryptography — AES-GCM, PBKDF2, SHA-2, HMAC. Never hand-rolled.

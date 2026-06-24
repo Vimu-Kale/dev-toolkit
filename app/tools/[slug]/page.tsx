@@ -9,12 +9,23 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const tool = getTool(params.slug);
+// Next.js 16: `params` is async (a Promise) in pages and generateMetadata.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const tool = getTool(slug);
   if (!tool) return { title: "Tool" };
   return { title: tool.name, description: tool.description };
 }
 
-export default function ToolPage({ params }: { params: { slug: string } }) {
-  return <ToolView id={params.slug} />;
+export default async function ToolPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  return <ToolView id={slug} />;
 }

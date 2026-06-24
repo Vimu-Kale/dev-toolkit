@@ -1,7 +1,9 @@
-# esbuild (used by Vitest) ships prebuilt platform binaries; approve its
-# install script so `pnpm install` / the pre-script deps check exit cleanly
-# in CI and locally. pnpm 11 reads this allowlist here (not package.json).
+# Build-script allowlist (pnpm 11 reads it here, not package.json).
+# - esbuild (Vitest) ships prebuilt binaries; approve so installs exit cleanly.
+# - sharp is pulled in by Next but unused: this app uses images.unoptimized +
+#   static export, so its native build is intentionally skipped.
 allowBuilds:
   esbuild: true
+  sharp: false
 onlyBuiltDependencies:
   - esbuild
