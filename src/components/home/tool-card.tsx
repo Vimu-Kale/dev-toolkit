@@ -10,7 +10,7 @@ export function ToolCard({ tool }: { tool: ToolDef }) {
       className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-lg hover:shadow-brand-purple/5"
     >
       <div className="mb-3 flex items-center justify-between">
-        <div className="grid size-10 place-items-center rounded-lg bg-brand-gradient-soft text-accent transition-transform group-hover:scale-105">
+        <div className="grid size-10 place-items-center rounded-lg border border-border bg-foreground/[0.03] text-accent transition-colors group-hover:border-accent/40 group-hover:bg-accent/10">
           <Icon className="size-[18px]" />
         </div>
         <div className="flex items-center gap-1.5">

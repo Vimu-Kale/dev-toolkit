@@ -43,7 +43,7 @@ export function ToolShell({ tool, children }: { tool: ToolDef; children: React.R
 
       <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3.5">
-          <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-gradient-soft text-accent">
+          <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-foreground/[0.03] text-accent">
             <Icon className="size-5" />
           </div>
           <div>
