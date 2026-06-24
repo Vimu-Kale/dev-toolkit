@@ -23,18 +23,21 @@ DevKit replaces that habit with a single trusted, in-house tool where **nothing 
 
 **100% client-side. No backend. No server. No network calls at runtime.** All transform logic lives in shared, pure TypeScript so the web build and the desktop build run byte-identical logic. Next.js is used purely as a static React framework (file routing + DX) with a fully static export; Tauri wraps that same export as a hardened native shell.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  Shared frontend (Next.js App Router · static export)         │
-│  • Tool registry drives homepage, search, routing             │
-│  • Pure, tested transform logic (src/lib, src/tools/*/logic)  │
-│  • Web Crypto for all real cryptography                       │
-└───────────────┬───────────────────────────┬──────────────────┘
-                │                            │
-      ┌─────────▼─────────┐        ┌─────────▼──────────┐
-      │  GitHub Pages     │        │  Tauri v2 desktop  │
-      │  (web, basePath)  │        │  (hardened shell)  │
-      └───────────────────┘        └────────────────────┘
+```mermaid
+flowchart TD
+    subgraph FE["Shared frontend · Next.js App Router (static export)"]
+        direction LR
+        REG["Tool registry"] --> NAV["Homepage · search · ⌘K palette · routing"]
+        REG --> ROUTES["Static route per tool<br/>(generateStaticParams)"]
+        LOGIC["Pure, tested transform logic<br/>src/lib · src/tools/*/logic"] --> WC["Web Crypto API<br/>(AES-GCM · PBKDF2 · SHA-2 · HMAC)"]
+    end
+
+    FE -->|"build: pnpm build:pages"| PAGES["GitHub Pages<br/>web · basePath · CSP connect-src 'none'"]
+    FE -->|"build: pnpm build"| TAURI["Tauri v2 desktop<br/>hardened shell · capability denials"]
+
+    classDef surface fill:#7133AE22,stroke:#7133AE,color:#7133AE;
+    classDef shell fill:#38B8B322,stroke:#38B8B3,color:#1A0F2C;
+    class PAGES,TAURI shell;
 ```
 
 ## Tooling

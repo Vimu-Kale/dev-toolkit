@@ -5,7 +5,8 @@ import { SiteHeader } from "@/src/components/site-header";
 import { SiteFooter } from "@/src/components/site-footer";
 
 /**
- * Content-Security-Policy — the anti-exfiltration guarantee.
+ * Content-Security-Policy — the anti-exfiltration guarantee for the SHIPPED
+ * (production) build.
  *   connect-src 'none'  → no fetch / XHR / WebSocket to anywhere, ever.
  *   form-action 'none'  → forms cannot post data out.
  *   object/base/frame   → locked down.
@@ -13,7 +14,14 @@ import { SiteFooter } from "@/src/components/site-footer";
  * inline styles, so 'unsafe-inline' is required for script/style (no server
  * exists to issue per-request nonces). The data-leak control is connect-src,
  * not script-src — see README threat model.
+ *
+ * This is applied ONLY in production. `next dev` (Turbopack/HMR) relies on
+ * eval and a WebSocket connection, which `connect-src 'none'` + no
+ * 'unsafe-eval' would block — breaking hydration. Dev is local-only and never
+ * shipped, so the strict policy is gated to the build that actually ships.
  */
+const isProd = process.env.NODE_ENV === "production";
+
 const CSP = [
   "default-src 'self'",
   "connect-src 'none'",
@@ -51,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
-        <meta httpEquiv="Content-Security-Policy" content={CSP} />
+        {isProd && <meta httpEquiv="Content-Security-Policy" content={CSP} />}
         <meta name="referrer" content="no-referrer" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -5,8 +5,8 @@ import { Trash2 } from "lucide-react";
 import { runRegex, COMMON_PATTERNS } from "./logic";
 import { Input } from "@/src/components/ui/input";
 import { Button } from "@/src/components/ui/button";
-import { Textarea } from "@/src/components/ui/textarea";
 import { Select } from "@/src/components/ui/select";
+import { CodeEditor } from "@/src/components/tool/code-editor";
 import { ToolPanel, StatusNote, SplitLayout, Stats, Field } from "@/src/components/tool/parts";
 import { cn } from "@/src/lib/utils";
 
@@ -153,11 +153,12 @@ export default function RegexTool() {
           }
           bodyClassName="p-0"
         >
-          <Textarea
+          <CodeEditor
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={setText}
             placeholder="Type or paste text to test against…"
-            className="min-h-[320px] rounded-none border-0 font-mono focus-visible:ring-0"
+            ariaLabel="Test string"
+            className="min-h-[320px]"
           />
         </ToolPanel>
 

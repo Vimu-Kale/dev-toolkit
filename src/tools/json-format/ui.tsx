@@ -5,10 +5,10 @@ import { Trash2, Download, Wand2, Minimize2, ArrowDownAZ } from "lucide-react";
 import { parseJson, formatJson, minifyJson, sortKeysDeep, describeJson } from "./logic";
 import { JsonTree } from "./tree";
 import { Button } from "@/src/components/ui/button";
-import { Textarea } from "@/src/components/ui/textarea";
 import { Switch } from "@/src/components/ui/switch";
 import { Select } from "@/src/components/ui/select";
 import { CopyButton } from "@/src/components/tool/copy-button";
+import { CodeEditor } from "@/src/components/tool/code-editor";
 import { ToolPanel, StatusNote, SplitLayout, Stats } from "@/src/components/tool/parts";
 import { Tabs, TabsList, TabsTrigger } from "@/src/components/ui/tabs";
 import { downloadBlob, formatBytes } from "@/src/lib/utils";
@@ -95,11 +95,13 @@ export default function JsonFormatTool() {
           }
           bodyClassName="p-0"
         >
-          <Textarea
+          <CodeEditor
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={setInput}
+            language="json"
             placeholder="Paste JSON here…"
-            className="min-h-[420px] rounded-none border-0 font-mono focus-visible:ring-0"
+            ariaLabel="JSON input"
+            className="min-h-[420px]"
           />
         </ToolPanel>
 
@@ -134,10 +136,12 @@ export default function JsonFormatTool() {
                 <JsonTree value={value} />
               </div>
             ) : (
-              <Textarea
+              <CodeEditor
                 value={formatted}
                 readOnly
-                className="min-h-[420px] rounded-none border-0 bg-muted/20 font-mono focus-visible:ring-0"
+                language="json"
+                ariaLabel="Formatted JSON"
+                className="min-h-[420px] bg-muted/20"
               />
             )
           ) : (
