@@ -24,7 +24,6 @@
       }
     ],
     "security": {
-      "comment": "Mirror of the web CSP. connect-src 'none' makes network egress impossible at the webview layer; capability denials (see capabilities/default.json) make it impossible at the native layer too. worker-src allows Monaco's same-origin blob workers (no network).",
       "csp": "default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     }
   },
